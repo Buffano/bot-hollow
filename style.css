@@ -106,3 +106,9 @@ button.bot:hover,button.bot.sel{background:#4a3722}
 #eggconf .yes{background:#b8483a;color:#fff}
 #eggconf .no{background:#f4e2b8;color:#3a2a1a}
 @media (pointer:coarse){#eggreset{font-size:13px;padding:5px 11px;min-height:32px;border-radius:16px}#card .cpk{font-size:13px;min-height:30px}#eggconf button{min-height:34px;font-size:13.5px}}
+
+/* ---- round 7: scene button (beach <-> town) ---- */
+#scn{position:absolute;z-index:6;font:bold 12px "Trebuchet MS",Verdana,sans-serif;color:#ffe68a;background:#4a3722;border:2px solid #c9a25a;border-radius:14px;padding:3px 10px;cursor:pointer;line-height:1.4;min-height:26px;box-shadow:0 2px 6px #0008}
+#scn:hover{background:#5e4630}
+#scn.back{background:#7a5a1a;color:#fff6c0;font-size:13px;box-shadow:0 0 0 1px #ffd970 inset,0 2px 6px #0008}
+@media (max-width: 800px), (max-height: 500px){#scn{font-size:13.5px;padding:5px 12px;min-height:34px;border-radius:17px}}
