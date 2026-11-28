@@ -130,7 +130,7 @@ function house(c,name,h,look){const {x,y,w,h:hh}=h;const roofH=Math.floor(hh*.5)
  px(c,x+2,y+hh-1,w,3,'rgba(0,0,0,.22)');
  if(look.house==='build'){buildHouse(c,h);return;} // Peter's Build-ing has its own (unfinished) look
  // walls
- const wall={build:'#e4d2b0',library:'#efe2c4',gym:'#f0d8b8',tower:'#e8e4dc',workshop:'#d8b48a',cafe:'#f4e0d0',shop:'#f2e6c8',manor:'#f6ead0',study:'#e9e2d6'}[look.house]||'#efe2c4';
+ const wall={build:'#e4d2b0',library:'#efe2c4',gym:'#f0d8b8',tower:'#e8e4dc',workshop:'#d8b48a',cafe:'#f4e0d0',shop:'#f2e6c8',manor:'#f6ead0',study:'#e9e2d6',studio:'#f3ead6'}[look.house]||'#efe2c4';
  px(c,x+2,wallY,w-4,wallH,wall);px(c,x+2,wallY,1,wallH,P.out);px(c,x+w-3,wallY,1,wallH,P.out);px(c,x+2,wallY+wallH-1,w-4,1,P.out);
  for(let i=wallY+3;i<wallY+wallH-1;i+=4)px(c,x+3,i,w-6,1,'rgba(120,80,40,.12)');
  if(look.house==='workshop')for(let i=x+4;i<x+w-4;i+=5)px(c,i,wallY,1,wallH-1,'#b8915e');
@@ -249,6 +249,7 @@ function drawChar(c,ch,t){const L=ch.look,x=Math.round(ch.x),y=Math.round(ch.y),
  if(L.satchel){p(2,-7+bob,3,4,'#8a5a30');p(-3,-8+bob,6,1,'#6b4526');}
  if(L.book){p(-3,-7+bob,6,5,P.out);p(-2,-6+bob,4,4,'#b84a3a');p(-2,-6+bob,4,1,'#d86a50');p(-1,-5+bob,1,3,'#f4eee0');p(1,-5+bob,1,3,'#e8c050');} // carried book
  if(L.hoodie){p(-3,-8+bob,6,1,shade(sh,-28));p(-3,-5+bob,6,1,sh);p(-2,-6+bob,4,1,shade(sh,-18));} // hood bunched at the neck, front pocket (no belt)
+ if(L.stripe){p(-3,-8+bob,6,1,L.stripe);p(-3,-6+bob,6,1,L.stripe);p(-3,-4+bob,6,1,L.stripe);} // Breton stripes
  if(L.vest){p(-3,-8+bob,1,4,'#f08a30');p(2,-8+bob,1,4,'#f08a30');p(-3,-6+bob,1,1,'#fff0a0');p(2,-6+bob,1,1,'#fff0a0');} // orange safety vest
  // head
  const hy=-17+bob;p(-5,hy,10,9,P.out);p(-4,hy+1,8,7,P.skin);p(-4,hy+6,8,1,shade(P.skin,-18));
@@ -261,6 +262,7 @@ function drawChar(c,ch,t){const L=ch.look,x=Math.round(ch.x),y=Math.round(ch.y),
  else if(L.band){p(-4,hy,8,3,'#5a3a20');p(-5,hy+2,10,1,hat);p(4,hy+2,2,3,hat);}
  else if(L.umbrella){p(-4,hy,8,3,'#d0d8e0');p(-5,hy+1,1,2,'#d0d8e0');p(4,hy+1,1,2,'#d0d8e0');
    p(0,hy-9,1,9,'#4a4a50');for(let r=0;r<4;r++)p(-6+r,hy-11+r-1,13-2*r,1,r%2?'#5a8ad8':'#ffd34a');p(-7,hy-8,15,1,'#2c4a80');}
+ else if(L.beret){p(-4,hy-2,8,1,hat);p(-5,hy-1,10,3,hat);p(3,hy,3,2,hat);p(-3,hy-2,2,1,shade(hat,45));p(-5,hy+1,10,1,shade(hat,-35));p(0,hy-3,1,1,shade(hat,-70));p(-5,hy+2,1,3,'#2a1d14');p(4,hy+2,1,3,'#2a1d14');} // artist's beret
  else if(L.glasses){p(-4,hy,8,3,'#6b4526');p(-2,hy-2,4,2,'#6b4526');p(-3,hy+4,3,2,'#e0f0ff');p(1,hy+4,3,2,'#e0f0ff');p(-3,hy+3,7,1,'#3a2a20');}
  else {p(-5,hy-1,10,4,hat);p(-3,hy-2,6,1,hat);p(-5,hy+3,2,2,hat);p(2,hy-1,3,1,shade(hat,40));if(L.house==='manor')p(-1,hy-3,2,1,'#fff3a0');}
  if(L.headset){p(-4,hy-2,8,1,'#f08a30');p(-5,hy-1,1,3,'#f08a30');p(4,hy-1,1,3,'#f08a30');p(-6,hy+2,2,3,'#f08a30');p(4,hy+2,2,3,'#f08a30');p(3,hy+5,1,1,'#3a3a40');p(2,hy+6,1,1,'#3a3a40');} // orange headset + mic
@@ -285,9 +287,9 @@ function netMsg(bad){let el=document.getElementById('net');if(!el){if(!bad)retur
  el.textContent=bad?'⚠️ Couldn\'t reach the village, retrying…':'';el.classList.toggle('hide',!bad);}
 async function poll(){clearTimeout(pollRetry);try{const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('status '+r.status);const d=await r.json();if(!Array.isArray(d))throw new Error('bad status');lastData=d;netMsg(false);sync();}
  catch(e){netMsg(true);pollRetry=setTimeout(poll,30000);}} // the village keeps running; the list says we are retrying
-function sync(){lastData.forEach((d,i)=>{if(!d||!HOUSES[d.name])return;let ch=bots.find(c=>c.key===d.name);
-  if(!ch){const h=HOUSES[d.name],hm=homeOf(h);ch={key:d.name,x:hm.x+(i%2?6:-6),y:hm.y-2,tx:0,ty:0,dir:1,moving:false,wait:(DEMO?300:Math.random()*2000),phase:i*1.7,home:hm,look:LOOKS[d.name],
-   act:null,path:null,cool:DEMO?0:10000+Math.random()*50000};bots.push(ch);}
+function sync(){lastData.forEach((d,i)=>{if(!d||!(HOUSES[d.name]||d.name==='Picasso'))return;let ch=bots.find(c=>c.key===d.name);
+  if(!ch){const h=HOUSES[d.name],hm=h?homeOf(h):{x:GATEIN.x,y:GATEIN.y};ch={key:d.name,x:hm.x+(i%2?6:-6),y:hm.y-2,tx:0,ty:0,dir:1,moving:false,wait:(DEMO?300:Math.random()*2000),phase:i*1.7,home:hm,look:LOOKS[d.name],
+   act:null,path:null,cool:DEMO?0:10000+Math.random()*50000};bots.push(ch);if(d.name==='Picasso')picInit(ch);}
   ch.name=String(d.name);ch.role=String(d.role||'');ch.state=String(d.state||'idle');ch.bucket=String(d.last_active_bucket||'');ch.active=ch.state==='working';});
  const u=lastData[0]&&lastData[0].updated_at;document.getElementById('upd').textContent=u?('Status updated '+new Date(u).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET'):'';
  renderList();}
@@ -312,7 +314,7 @@ function route(ch,to){const e=ch.exit,p=findPath(e||ch,to);if(!p)return null;if(
 function trySpot(ch,type,spot,target){const path=route(ch,target||spot);if(!path)return false;spot.by=ch.key;if(spot.inner)path.push({x:spot.sx,y:spot.sy});
  ch.act={type,spot,phase:'go',until:0,next:0,say:null,sayUntil:0,item:null,itemUntil:0,dip:0};ch.path=path;ch.moving=true;return true;}
 function lanePoint(ch,R){const a=Math.atan2((ch.y-TRACK.cy)/R.ry,(ch.x-TRACK.cx)/R.rx);return {x:TRACK.cx+Math.cos(a)*R.rx,y:TRACK.cy+Math.sin(a)*R.ry,a};}
-function tryActivity(ch,skip){const opts=[];
+function tryActivity(ch,skip){const opts=[];if(ch.key==='Picasso')return false; // Picasso has his own routine (beach studio, town painting trips)
  for(const k of ['fish','cook','seat','nap','toss','farm','chop','news','swim','golf','vend','shop','lemon','board','park','snowman','snowball','beach'])if(SPOTS[k]&&freeSpots(k).length&&!(raining()&&(k==='swim'||k==='nap')))opts.push(k);
  if(ch.key==='Coach'){if(!lapsBy)opts.push('laps');}else if(users('walk')<MAX_WALKERS)opts.push('walk');
  if(ch.key==='Peter'&&SPOTS.build&&freeSpots('build').length)opts.push('build'); // only Peter works on the Build-ing
@@ -651,10 +653,10 @@ function selectBot(ch,react){selected=ch;cardFor=ch;renderList();if(react&&!ch.i
 function closeCard(){if(!cardFor&&!selected)return;cardFor=null;selected=null;card.classList.add('hide');renderList();}
 function placeCard(){if(!cardFor||!card)return;if(Math.floor(clock/400)!==placeCard.k){placeCard.k=Math.floor(clock/400);fillCard();}
  const ch=cardFor,st=card.parentNode,r=cv.getBoundingClientRect(),sr=st.getBoundingClientRect();
- let bx=ch.x,by=ch.y-(inWater(ch)?12:22);if(ch.inside){const d=door(HOUSES[ch.key]);bx=d.x;by=d.y-10;}
+ let bx=ch.x,by=ch.y-(inWater(ch)?12:22);if(ch.inside){if(ch.bch&&SCENE==='beach'){bx=ch.bch.x;by=ch.bch.y-22;}else if(ch.bch){bx=GATE.x+14;by=GATE.y+34;}else{const d=door(HOUSES[ch.key]);bx=d.x;by=d.y-10;}}
  const X=r.left-sr.left+cv.clientLeft+bx/W*cv.clientWidth,Y=r.top-sr.top+cv.clientTop+by/H*cv.clientHeight,cw=card.offsetWidth,chh=card.offsetHeight;
  const below=r.top-sr.top+cv.clientTop+(ch.inside?by+12:ch.y+9)/H*cv.clientHeight+6; // under the name tag, so the reaction bubble above the bot stays visible
- let L=X-cw/2,Tp=below;if(Tp+chh>Math.max(st.clientHeight,r.bottom-sr.top)-2)Tp=Y-chh-(8+bubOff(ch)/H*cv.clientHeight*1.1);L=Math.max(2,Math.min(st.clientWidth-cw-2,L));
+ let L=X-cw/2,Tp=below;if(Tp+chh>Math.max(st.clientHeight,r.bottom-sr.top)-2)Tp=Y-chh-(8+bubOff(ch)/H*cv.clientHeight*1.1);L=Math.max(2,Math.min(st.clientWidth-cw-2,L));if(Tp<2)Tp=2; // never above the top edge (small phone beach)
  const k=Math.round(L)+','+Math.round(Tp);if(card._k!==k){card._k=k;card.style.left=Math.round(L)+'px';card.style.top=Math.round(Tp)+'px';}}
 // ---- house signs (desktop: always shown; phones: tap a house to show its sign for a few seconds) ----
 function drawSigns(placedL){const sfs=Math.round(Math.max(11,S/K*(MOBILE?3.4:3.3))*K);ctx.font=`bold ${sfs}px "Trebuchet MS",Verdana,sans-serif`;
@@ -1604,12 +1606,12 @@ const ROOMS={
 const SOCK={x:72,y:91,w:8,h:5};
 function drawRoom(){const k=roomKey,c=roomCx;if(!k||!c)return;c.clearRect(0,0,RW,RH);ROOMS[k].d(c);
  if(k==='Coach'&&!EGGS.includes('sock')){px(c,72,90,6,2,'#ffffff');px(c,76,91,3,3,'#ffffff');px(c,72,90,2,2,'#e83a3a');px(c,76,93,3,1,'#e83a3a');}
- const ch=bots.find(o=>o.key===k);if(ch&&ch.inside){const o=Object.assign({},ch,{x:k==='Coach'?40:RW/2+6,y:k==='Coach'?78:84,moving:false,dir:1});try{drawChar(c,o,clock);}catch(e){}}
+ const ch=bots.find(o=>o.key===k);if(ch&&isHome(ch)&&!(k==='Picasso'&&ch.state==='asleep')){const pz=ROOMS[k].pos,o=Object.assign({},ch,{x:k==='Coach'?40:(pz?pz.x:RW/2+6),y:k==='Coach'?78:(pz?pz.y:84),moving:false,dir:pz?pz.dir:1});try{drawChar(c,o,clock);}catch(e){}}
  if(isNight()){c.fillStyle='rgba(20,30,70,.18)';c.fillRect(0,0,RW,RH);}}
 function roomSize(){const vw=window.innerWidth,vh=window.innerHeight,w=Math.max(200,Math.min(620,vw*.92-24,(vh*.9-96)*RW/RH));roomCv.style.width=Math.round(w)+'px';roomCv.style.height=Math.round(w*RH/RW)+'px';}
 function openRoom(k){if(!ROOMS[k])return;closeCard();roomKey=k;roomPrev=document.activeElement;const ch=bots.find(o=>o.key===k);
  roomEl.querySelector('.rt').textContent='🏠 '+(SIGNS[k]||k);roomEl.querySelector('.rf').textContent=ROOMS[k].f;
- roomEl.querySelector('.rs').textContent=ch?(ch.inside||ch.state==='asleep'?ch.name+' is home.':ch.name+' is out: '+actText(ch).replace(/^./,m=>m.toLowerCase())+'.'):'';
+ roomEl.querySelector('.rs').textContent=ch?(isHome(ch)||ch.state==='asleep'?ch.name+' is home.':ch.name+' is out: '+actText(ch).replace(/^./,m=>m.toLowerCase())+'.'):'';
  roomSize();drawRoom();roomEl.classList.remove('hide');snd('tap');setTimeout(()=>roomEl.querySelector('.cx').focus(),0);}
 function closeRoom(){if(!roomKey)return;roomKey=null;roomEl.classList.add('hide');if(roomPrev&&roomPrev.focus)try{roomPrev.focus();}catch(e){}roomPrev=null;}
 function roomTap(e){if(roomKey!=='Coach'||EGGS.includes('sock'))return;const r=roomCv.getBoundingClientRect(),x=(e.clientX-r.left)*RW/r.width,y=(e.clientY-r.top)*RH/r.height,pad=MOBILE?5:3;
@@ -2180,7 +2182,7 @@ STK.beach=(ch,a)=>{ch.moving=false;};
 SEND.beach=(ch,a)=>{const b=ch.bch;if(b)bchFree(b);ch.bch=null;R7.bchN=Math.max(0,R7.bchN-1);if(ch.inside){ch.inside=false;ch.x=GATEIN.x;ch.y=GATEIN.y;ch.dir=-1;ch.moving=false;ch.exit={x:GATEIN.x,y:GATEIN.y};}};
 AT.beach=(ch,a)=>a.phase==='go'?'Heading to the beach':(ch.bch&&ch.bch.what?ch.bch.what:'At the beach');
 function bchFree(b){for(const k in R7.bnode)if(R7.bnode[k]===b)delete R7.bnode[k];const i=R7.bg.indexOf(b);if(i>=0)R7.bg[i]=null;const j=R7.bcar.indexOf(b);if(j>=0)R7.bcar[j]=null;}
-function beachSend(ch){if(!ch||ch.inside||ch.state==='asleep'||ch.state==='working')return false;if(ch.act)endAct(ch,true);ch.path=null;
+function beachSend(ch){if(!ch||ch.key==='Picasso'||ch.inside||ch.state==='asleep'||ch.state==='working')return false;if(ch.act)endAct(ch,true);ch.path=null;
  ch.act={type:'beach',spot:{x:GATEIN.x,y:GATEIN.y,by:ch.key},phase:'do',until:clock+rint(70000,120000),next:0,say:null,sayUntil:0,item:null,itemUntil:0,dip:0};SDO.beach(ch,ch.act);return true;}
 function bsay(b,s,ms){b.say=s;b.sayUntil=clock+(ms||2600);}
 function bchPlan(b){const r=Math.random();let m=r<.2?'pier':r<.4?'fish':r<.56?'ferris':r<.7?'carousel':r<.86?'towel':'paddle',dest;
@@ -2279,7 +2281,7 @@ function buildBeachBG(){const c=document.createElement('canvas');c.width=W;c.hei
  for(let i=0;i<4;i++){px(q,266+i*4,256,3,12,['#ff8ad8','#ffd34a','#4ac8ff','#7fea6a'][i]);px(q,267+i*4,257,1,10,'rgba(255,255,255,.5)');}
  // way back to town (west end)
  px(q,2,216,2,34,'#6b4526');px(q,28,216,2,34,'#6b4526');px(q,0,208,34,12,P.out);px(q,1,209,32,10,'#8a5a30');px(q,1,209,32,1,'#c89058');txt(q,'TOWN',9,212,'#ffe68a');px(q,4,222,26,1,'#d84a3a');for(let i=0;i<7;i++)px(q,3+i*4,220,2,2,['#ffd34a','#4ac8ff','#7fea6a'][i%3]);
- for(const [lx,ly] of BLAMPS)slamp(q,lx,ly);
+ drawStudioBG(q,win);for(const [lx,ly] of BLAMPS)slamp(q,lx,ly);
  R7.bbg=c;}
 // ---- dynamic drawing ----
 function drawWheel(c,t){const {x:cx,y:cy,R,n}=FWH,a=R7.fw.a;
@@ -2320,28 +2322,28 @@ function drawBchActor(c,b,t){if(b.mode==='ride')return;
  if(b.sit){c.save();c.beginPath();c.rect(b.x-9,b.y-30,18,28);c.clip();drawChar(c,Object.assign({},b,{y:b.y+3,moving:false}),t);c.restore();const col=b.node==='tw1'?'#e8584a':b.node==='tw2'?'#3a8ac8':'#e0a838';px(c,b.x-7,b.y-2,14,5,col);px(c,b.x-7,b.y-2,14,1,shade(col,40));px(c,b.x-6,b.y+1,12,1,shade(col,-30));return;}
  drawChar(c,b,t);bchProps(c,b,t);}
 const BSTAT=[{x:290,y:224,r:12,say:['🎟️ Tickets: free today!','Step right up! 🎪']},{x:312,y:226,r:9,say:['🍿 Popcorn! Fresh!','Extra butter? 🧈']},{x:85,y:262,r:12,say:['🍦 Ice cream!','One scoop or two?']},{x:245,y:262,r:12,say:['🏄 Surf\'s up!','Cowabunga! 🌊']}];
-function beachActors(){return bots.filter(ch=>ch.bch).map(ch=>ch.bch);}
+function beachActors(){return bots.filter(ch=>ch.bch).map(ch=>ch.bch).filter(b=>!b.hide);}
 function beachDraw(t){const h=etHour();g.drawImage(R7.bbg,0,0);drawBSea(g,t);drawBunting(g,t);drawWheel(g,t);
  const acts=beachActors(),things=[{y:CAR.y+12,d:()=>drawCarousel(g,t)}];for(const b of acts)things.push({y:b.y,d:()=>drawBchActor(g,b,t)});
  things.sort((p,q)=>p.y-q.y).forEach(o=>o.d());
- drawBottle2(g,t);drawFx(g);drawSky4(g,t);
+ drawStudioLive(g,t);drawBottle2(g,t);drawFx(g);drawSky4(g,t);
  const tn=tint(h);if(tn){g.fillStyle=tn;g.fillRect(0,0,W,H);if(h>=18||h<6){g.globalCompositeOperation='lighter';
-  for(const [x,y] of BLAMPS){glow(g,x+6,y-11,16,'rgba(255,215,130,.38)');glow(g,x+4,y-1,13,'rgba(255,200,110,.16)');}
+  studioNight(g,t);for(const [x,y] of BLAMPS){glow(g,x+6,y-11,16,'rgba(255,215,130,.38)');glow(g,x+4,y-1,13,'rgba(255,200,110,.16)');}
   for(let k=0;k<16;k++){const th=k/16*Math.PI*2+R7.fw.a;glow(g,FWH.x+Math.cos(th)*FWH.R,FWH.y+Math.sin(th)*FWH.R,6,['rgba(255,210,80,.35)','rgba(80,200,255,.3)','rgba(255,120,200,.3)','rgba(120,240,110,.3)'][k%4]);}
   for(let i=0;i<3;i++){const x=[250,300,350,396][i]+25;glow(g,x,104,10,'rgba(255,215,130,.25)');}glow(g,CAR.x,CAR.y-14,22,'rgba(255,220,150,.25)');
   g.globalCompositeOperation='source-over';}}
  ctx.imageSmoothingEnabled=false;ctx.drawImage(low,0,0,W*S,H*S);
  ctx.textAlign='center';ctx.textBaseline='middle';const fs=Math.round(Math.max(MOBILE?11:10,S/K*3.6)*K);ctx.font=`bold ${fs}px "Trebuchet MS",Verdana,sans-serif`;
- const placedL=[];acts.forEach(b=>label(b.name,b.x*S,(b.mode==='ride'?bridePos(b).y+4:b.y)*S+fs*0.9,false,null,placedL,true));
+ const placedL=[];drawBeachSign(placedL);acts.forEach(b=>label(b.name,b.x*S,(b.mode==='ride'?bridePos(b).y+4:b.y)*S+fs*0.9,false,null,placedL,true));
  const placed=placedL.map(r=>({x:r.x-r.w/2,y:r.y-r.h/2,w:r.w,h:r.h}));
  acts.forEach(b=>{if(b.say&&clock<b.sayUntil){const p=b.mode==='ride'?bridePos(b):b;bubble(b.say.length>30?b.say.slice(0,29)+'…':b.say,p.x*S,(p.y-22)*S,fs,true,placed);}});
- drawTexts(fs,placed);ctx.font=`bold ${fs}px "Trebuchet MS",Verdana,sans-serif`;placedL.forEach(r=>drawLabel(r.x,r.y,r.w,r.h,r.s,r.sel,r.col));
+ drawTexts(fs,placed);ctx.font=`bold ${fs}px "Trebuchet MS",Verdana,sans-serif`;placedL.forEach(r=>{if(!r.sign)drawLabel(r.x,r.y,r.w,r.h,r.s,r.sel,r.col);});
  ctx.font=`bold ${Math.round(fs*1.1)}px "Trebuchet MS",Verdana,sans-serif`;label('Bot Hollow Beach',W*S/2,13*S,false,'#ffe68a');}
 function bridePos(b){if(b.kind==='ferris'||R7.bg[b.g]===b){const th=R7.fw.a+b.g*Math.PI*2/FWH.n;if(R7.bg[b.g]===b)return {x:FWH.x+Math.cos(th)*FWH.R,y:FWH.y+Math.sin(th)*FWH.R+2};}
  const th=R7.car.a+b.g*Math.PI/3;return {x:CAR.x+Math.cos(th)*14,y:CAR.y+Math.sin(th)*6-6};}
 {const frame9=frame;frame=function(t){if(SCENE!=='beach'){frame9(t);return;}requestAnimationFrame(frame);if((MOBILE||RM)&&t-last<28)return;const dt=Math.max(0,Math.min(100,t-last));last=t;update(dt);if(!R7.bbg)buildBeachBG();beachDraw(t);};}
 // ---- tapping on the beach ----
-function beachTap(mx,my,hs){
+function beachTap(mx,my,hs){closeCard();if(picBeachTap(mx,my,hs))return;
  if(mx<BEACH_ARCH.x+BEACH_ARCH.w+4*hs&&my>BEACH_ARCH.y-2*hs&&my<BEACH_ARCH.y+BEACH_ARCH.h+4*hs){setScene('town');return;}
  for(const b of beachActors()){const p=b.mode==='ride'?bridePos(b):b;if(Math.hypot(mx-p.x,my-(p.y-8))<9*hs){bsay(b,pick(BLINES),2600);fx.push({k:'heart',x:p.x,y:p.y-22,t0:clock,d:900});snd('boing');return;}}
  if(b2Tap(mx,my,hs))return;
@@ -2366,10 +2368,178 @@ function posSceneBtn(){if(!scBtn)return;const st=document.getElementById('stage'
  if(SCENE==='beach'){scBtn.style.left=(cr.left-sr.left+8)+'px';scBtn.style.top=(cr.top-sr.top+8)+'px';scBtn.style.right='auto';}
  else{scBtn.style.left=(cr.right-sr.left-scBtn.offsetWidth-8)+'px';scBtn.style.top=(cr.top-sr.top+8)+'px';scBtn.style.right='auto';}}
 {const st=document.getElementById('stage');scBtn=document.createElement('button');scBtn.id='scn';scBtn.type='button';scBtn.textContent='🏖️ Beach';scBtn.setAttribute('aria-label','Visit the beach');scBtn.onclick=()=>setScene(SCENE==='beach'?'town':'beach');st.appendChild(scBtn);
- window.addEventListener('resize',()=>setTimeout(posSceneBtn,60));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SCENE==='beach'){setScene('town');}});
- if(DEMO&&QS.get('scene')==='beach')setScene('beach');setTimeout(posSceneBtn,100);}
+ window.addEventListener('resize',()=>setTimeout(posSceneBtn,60));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SCENE==='beach'&&!e.defaultPrevented){setScene('town');}});
+ setTimeout(posSceneBtn,100);}
 
 // ===== ROUND 7 END =====
+// ===== ROUND 8 START: Picasso, the artist, and his lighthouse studio on the beach =====
+// Picasso lives on the beach scene (a small lighthouse art studio by the pier). He paints at an easel on the sand,
+// pops into the studio for supplies, and every few minutes walks through the east gate to paint a picture in town.
+const PH={x:168,y:84,w:32,h:24},LH={cx:207,base:108,top:66}; // studio cottage + lighthouse tower (beach scene)
+const PIC_LOOK={hat:'#c8402a',shirt:'#f4efe2',stripe:'#2a4a9a',beret:true,house:'studio',roof:'#c0502a'};
+LOOKS.Picasso=PIC_LOOK;SIGNS.Picasso="Picasso's Lighthouse Studio";
+CHATTER.Picasso=['A little more blue…','Is that a seagull?','Nice light today','Hmm… cubes!'];
+ACT_LINES.paint=['🎨 Just a dab more…','Ooh, nice colors!','🖌️ Inspiration!','Needs a touch more blue','Art takes time'];
+ACT_DESC.paint='Painting a picture';ACT_GO.paint='a spot to paint';
+LOG6.Picasso=['Mixed the perfect shade of teal','Painted the lighthouse (again)','Shooed a seagull off the canvas','Washed every single brush','Tried a cubist self-portrait','Hung a fresh canvas up to dry','Squeezed out the last of the blue','Sketched the pier at sunrise'];
+const PICMV={beach:['sea','tower','cubist'],town:['fountain','pond','cubist']};
+const FORCEPIC=DEMO?QS.get('pic'):null; // testing only: ?demo&pic=easel|studio|town   (and &pstate=working|asleep|idle|filed)
+// ---- the painting shown on an easel: drawn into a 12x10 canvas, revealed left to right as he paints ----
+function paintMotif(c,x,y,mv){
+ const r=(a,b,w,h,k)=>px(c,x+a,y+b,w,h,k);
+ if(mv==='sea'){r(0,0,12,5,'#9ad0f0');r(0,5,12,5,'#3a86c0');r(0,6,12,1,'#2a6ea8');r(8,1,3,3,'#ffd34a');r(3,2,1,3,'#ffffff');r(2,4,3,1,'#c0502a');r(1,7,3,1,'#ffffff');r(7,8,3,1,'#ffffff');}
+ else if(mv==='tower'){r(0,0,12,7,'#bfe0f4');r(0,7,12,3,'#e8d49a');r(5,2,2,1,'#d8402a');r(5,3,2,2,'#f4eee0');r(5,5,2,2,'#d8402a');r(4,7,4,1,'#8f8778');r(5,1,2,1,'#ffe68a');r(9,1,1,1,'#ffffff');r(1,2,2,1,'#ffffff');}
+ else if(mv==='cubist'){r(0,0,12,10,'#e8d8b0');r(2,1,4,8,'#f0b890');r(6,2,4,7,'#e87a5a');r(1,0,4,2,'#2a4a9a');r(3,3,1,1,'#2a1d14');r(7,4,2,1,'#2a1d14');r(7,3,2,1,'#3a8ad0');r(4,7,4,1,'#3f9a5a');r(5,5,2,2,'#ffd34a');r(9,8,2,2,'#8a5ad0');}
+ else if(mv==='fountain'){r(0,0,12,10,'#a8d8f4');r(0,8,12,2,'#7fcc62');r(2,6,8,2,'#b8b0a0');r(3,6,6,1,'#5cb0ec');r(5,2,2,4,'#e8f8ff');r(4,3,1,1,'#e8f8ff');r(7,3,1,1,'#e8f8ff');r(1,1,2,2,'#ffffff');}
+ else{r(0,0,12,10,'#7fcc62');r(0,0,12,3,'#3f9446');r(1,0,3,4,'#2f7a3a');r(8,0,3,3,'#5bb04e');r(2,4,8,5,'#3f8fd8');r(3,5,3,1,'#9ad8f8');r(7,7,2,1,'#3f9a3a');r(5,8,1,1,'#ff8fb0');}}
+function paintProg(a){return a?Math.max(0,Math.min(1,(clock-a.t0)/Math.max(1,a.pdone-a.t0))):0;}
+// easel + canvas + brush arm + palette. (x,y) = the painter's feet, f = facing
+function drawPaintRig(c,x,y,f,p,t,mv){
+ const R=(dx,dy,w,h,col)=>px(c,f>0?x+dx:x-dx-w,y+dy,w,h,col),wood='#6b4526';
+ R(6,0,14,1,'rgba(0,0,0,.2)');
+ for(let i=0;i<11;i++){R(9-((i/5)|0),-11+i,1,1,wood);R(17+((i/5)|0),-11+i,1,1,wood);}R(13,-11,1,9,'#5a3a20');
+ R(5,-11,16,2,'#8a5a30');R(5,-11,16,1,'#a8703c');R(7,-13,2,2,'#e84a4a');R(10,-13,2,2,'#3a72c8');R(13,-13,2,2,'#ffd34a');R(16,-13,2,2,'#3f9a5a');
+ R(6,-23,14,12,wood);R(7,-22,12,10,'#f8f4e8');
+ const ax=f>0?x+7:x-7-12,ay=y-22;
+ if(p>0){c.save();c.beginPath();c.rect(ax,ay,Math.max(1,Math.floor(p*12)),10);c.clip();paintMotif(c,ax,ay,mv);c.restore();}
+ if(p>=1)px(c,ax+9,ay+9,2,1,'#2a1d14');
+ // palette in the back hand
+ R(-9,-12,7,4,P.out);R(-8,-11,5,2,'#d8b078');R(-8,-11,1,1,'#e84a4a');R(-6,-11,1,1,'#3a72c8');R(-4,-10,1,1,'#ffd34a');R(-7,-9,1,1,'#3f9a5a');
+ // brush arm
+ if(p<1){const tx=ax+1+p*10+Math.sin(t/190)*1.6,ty=ay+3+Math.cos(t/260)*2.6,sx=f>0?x+4:x-5,sy=y-6;
+  line(c,sx,sy,tx,ty,P.skin);line(c,sx,sy+1,tx,ty+1,P.skin);px(c,tx,ty,1,1,['#e84a4a','#3a72c8','#ffd34a','#3f9a5a'][Math.floor(t/700)%4]);px(c,tx-f,ty+1,1,1,wood);
+  if(!RM&&Math.floor(t/130)%5===0)px(c,tx+Math.sin(t)*3,ty+Math.cos(t*1.3)*3,1,1,['#e84a4a','#3a72c8','#ffd34a'][Math.floor(t/130)%3]);}
+ else{const sx=f>0?x+4:x-5;px(c,sx,y-6,1,1,P.skin);px(c,sx+f*2,y-9,1,2,P.skin);}}
+// ---- the studio on the beach (static art, drawn into the beach background) ----
+function drawStudioBG(q,win){
+ px(q,PH.x+2,PH.y+PH.h-1,PH.w+20,3,'rgba(0,0,0,.2)');
+ house(q,'Picasso',PH,{house:'studio',roof:'#c0502a'});
+ px(q,PH.x+6,PH.y+3,11,6,P.out);px(q,PH.x+7,PH.y+4,9,4,'#bfe6f5');px(q,PH.x+7,PH.y+4,3,1,'#ffffff');px(q,PH.x+11,PH.y+4,1,4,'#5a6a8a'); // north-light skylight
+ for(const [x,y,k] of [[171,102,'#e84a4a'],[176,105,'#3a72c8'],[193,103,'#ffd34a'],[196,106,'#3f9a5a'],[173,106,'#c87af0'],[190,106,'#ff8ad8']])px(q,x,y,2,1,k); // paint splatters
+ // canvases drying against the wall
+ const cv2=(x,y,w,h,mv,sc)=>{px(q,x-1,y-1,w+2,h+2,P.out);px(q,x,y,w,h,'#f8f4e8');paintMotif(q,x,y,mv);};
+ cv2(218,99,6,8,'cubist');cv2(224,102,6,7,'sea');
+ // lighthouse tower
+ const cx=LH.cx,B=LH.base,T0=LH.top;
+ px(q,cx-8,B-1,24,3,'rgba(0,0,0,.2)');
+ for(let y=T0;y<=B;y++){const w=Math.round(5+(y-T0)/(B-T0)*2),band=Math.floor((y-T0)/8)%2,col=band?'#f4eee0':'#d8402a';
+  px(q,cx-w,y,w*2+1,1,P.out);px(q,cx-w+1,y,w*2-1,1,col);px(q,cx-w+1,y,1,1,shade(col,30));px(q,cx+w-2,y,1,1,shade(col,-35));px(q,cx+w-1,y,1,1,shade(col,-55));}
+ px(q,cx-8,B,17,2,'#8f8778');px(q,cx-8,B,17,1,'#b8b0a0');px(q,cx-2,B-8,5,8,P.out);px(q,cx-1,B-7,3,7,'#7a4a24');px(q,cx-1,B-8,3,1,'#7a4a24');
+ for(const dy of [10,26,40])px(q,cx-1,T0+dy,2,3,'#2a3a5a');
+ px(q,cx-9,T0-1,19,2,'#3a3a42');px(q,cx-9,T0-5,19,1,'#3a3a42');for(let i=0;i<=6;i++)px(q,cx-9+i*3,T0-5,1,4,'#3a3a42');
+ px(q,cx-5,T0-15,11,10,'#3a3a42');px(q,cx-4,T0-14,9,9,'#cfeaf5');px(q,cx-4,T0-14,2,1,'#ffffff');px(q,cx-4,T0-14,1,9,'#3a3a42');px(q,cx,T0-14,1,9,'#3a3a42');px(q,cx+4,T0-14,1,9,'#3a3a42');
+ px(q,cx-1,T0-11,3,3,'#fff2b0');
+ for(let r=0;r<7;r++){const w=6-r;px(q,cx-w,T0-16-r,w*2+1,1,r%2?'#c03020':'#d8402a');}px(q,cx,T0-26,1,4,'#3a3a42');px(q,cx-1,T0-27,3,1,'#3a3a42');
+ if(win){for(let r=0;r<3;r++){px(q,PH.x+4+r*2,PH.y+r,PH.w-8-r*4,1,r<2?'#f6faff':'#dce8f4');}px(q,cx-6,T0-17,13,1,'#f6faff');}
+ // rocks + sea grass at the foot
+ for(const [x,y,w] of [[214,106,6],[218,108,4]]){px(q,x,y,w,3,'#8a8478');px(q,x+1,y-1,w-2,1,'#a49c8c');}
+ px(q,205,111,1,3,P.g3);px(q,207,110,1,4,P.g2);px(q,209,111,1,3,P.g3);
+ // little flag on the chimney
+ px(q,PH.x+PH.w-10,PH.y-12,1,8,'#6b4526');px(q,PH.x+PH.w-9,PH.y-12,4,3,'#e84a4a');}
+const picNight=h=>h>=18||h<6;
+function picInside(){const ch=picBot();return !!(ch&&(ch.state==='asleep'||(ch.bch&&ch.bch.hide)));}
+function drawStudioLive(g2,t){const night=picNight(etHour()),cx=LH.cx,ly=LH.top-10;
+ if(night){px(g2,cx-4,ly-4,9,9,'#ffe9a0');px(g2,cx-1,ly-1,3,3,'#ffffff');}
+ const ins=picInside(),asleep=(picBot()||{}).state==='asleep';
+ if(night||ins){const f=ins?(asleep?.28:.35+.2*Math.sin(t/200)+.1*Math.sin(t/57)):.78;for(const wx of [PH.x+6,PH.x+PH.w-12]){g2.fillStyle=`rgba(255,214,110,${f.toFixed(2)})`;g2.fillRect(wx,PH.y+15,6,5);}}
+ if(ins&&!asleep&&Math.floor(t/500)%3===0&&!RM){const p=(t/1400)%1;px(g2,PH.x+PH.w-9+Math.sin(p*5)*2,PH.y-6-p*10,2,2,`rgba(235,235,235,${(.6-p*.5).toFixed(2)})`);} // chimney smoke while he's home
+ if(asleep&&!RM){const p=(t/1800)%1;txt(g2,'Z',PH.x+9+p*6,PH.y+8-p*12,`rgba(255,255,255,${(1-p).toFixed(2)})`);}}
+function studioNight(g2,t){const cx=LH.cx,ly=LH.top-10;
+ glow(g2,cx,ly,26,'rgba(255,235,160,.55)');glow(g2,cx,ly,9,'rgba(255,250,215,.7)');
+ const ins=picInside();for(const wx of [PH.x+9,PH.x+PH.w-9])glow(g2,wx,PH.y+17,8,ins?'rgba(255,210,110,.55)':'rgba(255,210,110,.4)');
+ glow(g2,PH.x+PH.w/2,PH.y+PH.h-2,10,'rgba(255,190,120,.18)');
+ // slowly turning beam (two arms), cheap polygons with a fade
+ const a=RM?.35:t/2600;
+ for(let s=0;s<2;s++){const th=a+s*Math.PI,len=78,dx=Math.cos(th)*len,dy=Math.sin(th)*len*.34,l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l,hw=11,ex=cx+dx,ey=ly+dy;
+  const gr=g2.createLinearGradient(cx,ly,ex,ey);gr.addColorStop(0,'rgba(255,240,170,.42)');gr.addColorStop(1,'rgba(255,240,170,0)');
+  g2.fillStyle=gr;g2.beginPath();g2.moveTo(cx,ly-1);g2.lineTo(ex+nx*hw,ey+ny*hw);g2.lineTo(ex-nx*hw,ey-ny*hw);g2.closePath();g2.fill();}}
+// sign for the studio (the same wooden sign the town houses have)
+function drawBeachSign(placedL){if(MOBILE&&!(SIGNSHOW.Picasso>clock))return;const sfs=Math.round(Math.max(11,S/K*(MOBILE?3.4:3.3))*K),s=SIGNS.Picasso;ctx.font=`bold ${sfs}px "Trebuchet MS",Verdana,sans-serif`;
+ const w=ctx.measureText(s).width+10*K,hh=sfs+6*K,x=Math.min(Math.max((PH.x+PH.w-2)*S-w/2,w/2+4*K),cv.width-w/2-4*K),y=(PH.y-12)*S,L=Math.round(x-w/2),Tq=Math.round(y-hh/2);
+ ctx.fillStyle='#2a1d14';ctx.fillRect(L-K*2,Tq-K*2,w+K*4,hh+K*4);ctx.fillStyle='#8a5a30';ctx.fillRect(L,Tq,w,hh);ctx.fillStyle='#a8703c';ctx.fillRect(L,Tq,w,Math.max(1,K*2));
+ ctx.fillStyle='#5a3a20';ctx.fillRect(L,Tq+hh-Math.max(1,K*2),w,Math.max(1,K*2));ctx.fillStyle='#d8c49a';ctx.fillRect(L+K*2,Tq+hh/2-K,K*2,K*2);ctx.fillRect(L+w-K*4,Tq+hh/2-K,K*2,K*2);
+ ctx.fillStyle='#2a1d14';ctx.fillText(s,x+K,y+K*2);ctx.fillStyle='#ffe9b0';ctx.fillText(s,x,y+K);placedL.push({x,y,w:w+K*4,h:hh+K*4,sign:true});
+ ctx.font=`bold ${Math.round(Math.max(MOBILE?11:10,S/K*3.6)*K)}px "Trebuchet MS",Verdana,sans-serif`;}
+// ---- Picasso's life: beach routine, town trips ----
+function picBot(){return bots.find(o=>o.key==='Picasso');}
+function picStay(){if(FORCEPIC==='easel'||FORCEPIC==='studio')return 1e12;return DEMO?rint(16000,24000):rint(240000,420000);}
+BN.picDoor=[184,115];BN.easel1=[196,132];BN.easel2=[174,134];BN.shoreB=[226,76]; // easels + studio door on the sand; the east paddling spot slides over to clear the tower
+for(const k of ['picDoor','easel1','easel2'])BADJ[k]=[];
+for(const [a,b2] of [['sandC','easel2'],['easel2','picDoor'],['picDoor','easel1'],['easel1','sandE']]){BADJ[a].push(b2);BADJ[b2].push(a);}
+SPOTS.paint=[{x:196,y:160,dir:1,mv:'fountain'},{x:268,y:203,dir:1,mv:'pond'}]; // easel spots in town: south of the fountain, and by the pond
+SDO.paint=(ch,a)=>{const s=a.spot;a.t0=clock;a.until=a.t0+(DEMO&&FORCEPIC==='town'?60000:DEMO?rint(14000,20000):rint(45000,80000));a.pdone=a.until-4000;a.mv=s.mv==='pond'?pick(['pond','cubist']):pick(['fountain','cubist']);a.next=clock+rint(3000,6000);say(ch,pick(['🎨 What a view!','🖌️ Time to paint!']),2600);};
+STK.paint=(ch,a)=>{ch.moving=false;if(!a.fin&&clock>a.pdone){a.fin=true;say(ch,'🎨 Finished!',2600);fx.push({k:'sparkle',x:ch.x+ch.dir*13,y:ch.y-17,t0:clock,d:700});}
+ if(clock>a.next){a.next=clock+rint(7000,12000);if(Math.random()<.55)say(ch,pick(ACT_LINES.paint),2400);}};
+AT.paint=(ch,a)=>a.phase==='go'?'Heading out to paint':'Painting a picture in town';
+SPROP.paint=(c,ch,a,t)=>drawPaintRig(c,Math.round(ch.x),Math.round(ch.y),ch.dir<0?-1:1,paintProg(a),t,a.mv);
+function picPlan(b){const ch=b.ch,r=Math.random();let m=r<.58?'paint':r<.78?'studio':r<.9?'pier':'paddle';
+ if(ch.active)m='paint';if(ch.state==='asleep')m='studio';
+ if(FORCEPIC&&!b.forced){b.forced=1;if(FORCEPIC==='easel')m='paint';else if(FORCEPIC==='studio')m='studio';}
+ let dest;
+ if(m==='paint'){const o=['easel1','easel2'].filter(k=>!R7.bnode[k]||R7.bnode[k]===b);dest=o.length?pick(o):'easel1';R7.bnode[dest]=b;}
+ else if(m==='studio')dest='picDoor';else if(m==='pier')dest='pierE';else dest=pick(['shoreA','shoreB']);
+ b.kind=m;b.dest=dest;b.path=bchRoute(b.node,dest);b.mode='walk';
+ b.what=({paint:'Painting at an easel on the beach',studio:'Fetching supplies in the studio',pier:'Sketching out on the pier',paddle:'Wading at the shore'})[m];}
+{const bp0=bchPlan;bchPlan=function(b){if(b.pic)return picPlan(b);bp0(b);};
+ const ba0=bchArrive;bchArrive=function(b){
+  if(b.pic&&b.kind==='paint'){b.node=b.dest;b.mode='act';b.dir=b.node==='easel2'?-1:1;b.t0=clock;b.until=b.t0+(DEMO?rint(14000,20000):rint(70000,110000));b.pdone=b.until-4000;b.mv=pick(PICMV.beach);b.fin=false;b.what='Painting at an easel on the beach';bsay(b,pick(['🎨 Inspiration!','🖌️ Let\'s paint!','🌊 Great light today']),2600);return;}
+  if(b.pic&&b.kind==='studio'){b.node='picDoor';b.mode='act';b.hide=true;b.until=clock+(DEMO?5000:rint(15000,30000));b.what='Fetching supplies in the studio';return;}
+  if(b.pic&&b.kind==='pier'){ba0(b);b.what='Sketching out on the pier';bsay(b,pick(['✏️ Nice composition','🌊 Lovely view']),2600);return;}
+  ba0(b);};
+ const bd0=bchDone;bchDone=function(b){if(b.pic&&b.hide){b.hide=false;b.x=BN.picDoor[0];b.y=BN.picDoor[1];fx.push({k:'sparkle',x:b.x,y:b.y-12,t0:clock,d:500});}bd0(b);};
+ const bpr0=bchProps;bchProps=function(c,b,t){bpr0(c,b,t);if(b.pic&&b.mode==='act'&&b.kind==='paint')drawPaintRig(c,Math.round(b.x),Math.round(b.y),b.dir<0?-1:1,paintProg(b),t,b.mv);};
+ const bsd0=beachSend;beachSend=function(ch){if(ch&&ch.key==='Picasso')return false;return bsd0(ch);};
+ const at0=actText;actText=function(ch){if(ch.key==='Picasso'&&ch.bch&&ch.state!=='working'&&ch.state!=='asleep')return ch.bch.what||'Painting on the beach';if(ch.key==='Picasso'&&!ch.bch&&!ch.act&&ch.path&&ch.state!=='working'&&ch.state!=='asleep')return 'Heading back to the beach';return at0(ch);};}
+function picToBeach(ch,first){ch.path=null;ch.moving=false;ch.exit=null;ch.act=null;ch.inside=true;const b=newBch(ch);b.pic=true;b.spd=14;b.ch=ch;b.name=ch.name||ch.key;ch.bch=b;
+ if(first){const n=pick(['easel1','easel2','picDoor']);b.node=n;b.x=BN[n][0];b.y=BN[n][1];b.dir=n==='easel2'?-1:1;b.wait=DEMO?200:rint(400,2500);}
+ ch.pic=ch.pic||{};ch.pic.next=clock+picStay();}
+function picToTown(ch){const b=ch.bch;if(b)bchFree(b);ch.bch=null;ch.inside=false;ch.x=GATEIN.x;ch.y=GATEIN.y;ch.dir=-1;ch.moving=false;ch.path=null;ch.exit=null;ch.act=null;
+ const free=SPOTS.paint.filter(s=>!s.by),s=free.length?pick(free):null;
+ if(!s||!trySpot(ch,'paint',s))picToBeach(ch,false);}
+function picInit(ch){ch.pic={next:0};if(DEMO&&QS.get('pstate'))ch.forceState=QS.get('pstate');picToBeach(ch,true);if(FORCEPIC==='town')picToTown(ch);}
+function picTick(dt){const ch=picBot();if(!ch||!ch.pic)return;
+ if(ch.forceState)ch.state=ch.forceState,ch.active=ch.state==='working';
+ if(ch.bch){const b=ch.bch,away=ch.active||ch.state==='asleep';
+  bchStep(b,dt);
+  if(b.mode==='act'&&b.kind==='paint'&&ch.active){b.until=Math.max(b.until,clock+6000);if(b.fin&&clock>b.pdone+3000){b.t0=clock;b.pdone=clock+rint(14000,26000);b.fin=false;b.mv=pick(PICMV.beach);}}
+  if(b.mode==='act'&&b.kind==='paint'&&!b.fin&&clock>b.pdone){b.fin=true;bsay(b,'🎨 Finished!',2600);fx.push({k:'sparkle',x:b.x+b.dir*13,y:b.y-17,t0:clock,d:700});}
+  if(b.mode==='act'&&b.kind==='studio'&&ch.state==='asleep')b.until=clock+5000;
+  if(ch.state==='asleep'&&!(b.kind==='studio'&&(b.mode==='act'||b.mode==='walk'))&&b.mode!=='ride'){bchDone(b);b.wait=0;}
+  if(ch.active&&!(b.kind==='paint'&&(b.mode==='act'||b.mode==='walk'))&&b.mode!=='ride'){bchDone(b);b.wait=0;}
+  if(!away&&clock>ch.pic.next&&b.mode==='idle')picToTown(ch);}
+ else{if(ch.act||ch.path||ch.exit)return;ch.moving=false;
+  if(Math.hypot(ch.x-ch.home.x,ch.y-ch.home.y)>10){ch.path=route(ch,ch.home);ch.moving=!!ch.path;if(!ch.path){ch.x=ch.home.x;ch.y=ch.home.y;}}
+  else picToBeach(ch,false);}}
+// he is hidden from the town simulation while he is on the beach (the beach life is stepped by picTick)
+{const u8=update;update=function(dt){const ch=picBot();let i=-1;if(ch&&ch.bch){i=bots.indexOf(ch);if(i>=0)bots.splice(i,1);}
+ try{u8(dt);}finally{if(i>=0)bots.splice(Math.min(i,bots.length),0,ch);}
+ picTick(dt);};}
+// ---- tapping Picasso or his studio on the beach ----
+function picBeachTap(mx,my,hs){
+ for(const b of beachActors()){if(!b.pic)continue;const p=b;if(Math.hypot(mx-p.x,my-(p.y-8))<10*hs){bsay(b,pick(['🎨 Care to see a masterpiece?','🖌️ Hold still, I\'ll paint you!','✨ Art!']),2600);selectBot(b.ch,false);snd('boing');return true;}}
+ if(mx>=PH.x-12&&mx<=LH.cx+10&&my>=LH.top-28&&my<=LH.base+4){SIGNSHOW.Picasso=clock+4000;openRoom('Picasso');return true;}
+ return false;}
+// ---- inside the studio ----
+const isHome=ch=>ch.key==='Picasso'?(ch.state==='asleep'||!!(ch.bch&&ch.bch.hide)):ch.inside;
+ROOMS.Picasso={f:'Easels up, brushes soaking, and the lighthouse lamp trimmed for tonight.',d(c){RK.wall(c,'#ece0c8','#8a6a4a');RK.floor(c,'#b08a5a');
+ const big=(x,y,mv)=>{c.save();c.translate(x,y);c.scale(2,2);paintMotif(c,0,0,mv);c.restore();};
+ RK.frame(c,6,8,28,24,'#f8f4e8');big(8,10,'cubist');RK.frame(c,40,12,28,24,'#f8f4e8');big(42,14,'tower');RK.frame(c,72,8,16,14,'#f8f4e8');paintMotif(c,74,10,'sea');
+ RK.win(c,100,6,38,26);const n=isNight();px(c,100,20,38,12,n?'#16306a':'#3a86c0');px(c,102,27,6,1,'#ffffff');px(c,118,24,5,1,'#ffffff');px(c,122,14,3,10,'#f4eee0');px(c,122,18,3,2,'#d8402a');px(c,122,12,3,2,n?'#ffe9a0':'#d8402a');
+ if(n){const a=(clock/900)%(Math.PI*2);px(c,100,13,38,2,'rgba(255,240,170,'+(.15+.15*Math.sin(a)).toFixed(2)+')');}
+ // standing easel with a big canvas, and a paint table
+ px(c,18,50,26,22,P.out);px(c,19,51,24,20,'#f8f4e8');c.save();c.translate(19,51);c.scale(2,2);paintMotif(c,0,0,'sea');c.restore();px(c,20,72,2,12,'#6b4526');px(c,40,72,2,12,'#6b4526');px(c,30,72,2,10,'#5a3a20');px(c,16,72,30,2,'#8a5a30');
+ RK.desk(c,66,60,38);[['#e84a4a',70],['#3a72c8',76],['#ffd34a',82],['#3f9a5a',88]].forEach(([k,x])=>{px(c,x,56,4,4,'#f4eee0');px(c,x,56,4,2,k);});px(c,96,57,6,3,'#d8b078');px(c,97,57,1,1,'#e84a4a');px(c,99,58,1,1,'#3a72c8');px(c,76,52,1,6,'#7a4a24');px(c,78,53,1,5,'#7a4a24');px(c,80,52,1,6,'#7a4a24');
+ px(c,64,74,10,2,'#8a5a30');px(c,66,76,1,6,'#5a3a20');px(c,72,76,1,6,'#5a3a20');
+ // canvases stacked in the corner, a cot, the spiral stair up to the lamp
+ [[4,66,'#e8d8b0'],[6,72,'#bfe0f4'],[3,78,'#f0b890']].forEach(([x,y,k])=>{px(c,x,y,12,8,P.out);px(c,x+1,y+1,10,6,k);});
+ RK.rug(c,70,86,34,6,'#c85a4a');for(const [x,y,k] of [[72,88,'#ffd34a'],[80,87,'#3a72c8'],[90,89,'#e84a4a'],[98,88,'#3f9a5a'],[46,86,'#3a72c8'],[34,90,'#ffd34a']])px(c,x,y,2,1,k);
+ RK.bed(c,114,90,'#3a72c8',true);RK.lamp(c,108,76);
+ const pc=picBot();if(pc&&pc.state==='asleep'){px(c,141,83,6,5,P.skin);px(c,140,82,8,2,'#c8402a');px(c,143,85,1,1,'#2a1d14');txt(c,'ZZ',150,74,'#ffffff');}
+ px(c,146,18,10,48,'#8f8778');px(c,147,18,8,48,'#a49c8c');for(let i=0;i<9;i++){px(c,146+(i%2)*4,60-i*5,6,2,'#6b4526');px(c,146+(i%2)*4,60-i*5,6,1,'#8a5a30');}px(c,148,10,6,8,'#3a3a42');px(c,149,11,4,6,n?'#ffe9a0':'#cfeaf5');}};
+ROOMS.Picasso.pos={x:52,y:84,dir:-1};
+// ---- the status pipeline for Picasso is the same as the others: status.json lists a record named "Picasso" ----
+// ===== ROUND 8 END =====
+if(DEMO&&QS.get('scene')==='beach')setScene('beach'); // test hook (after round 8 so the studio exists)
 eggCount();clueUI();
 fit();
 // draw the village right away; status.json only adds the villagers (and refreshes every 5 minutes)
