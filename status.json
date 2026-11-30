@@ -3,70 +3,70 @@
   "name": "Friday",
   "role": "Team lead",
   "state": "idle",
-  "last_active_bucket": "6h ago",
-  "updated_at": "2026-11-30T01:16:12Z"
+  "last_active_bucket": "18h ago",
+  "updated_at": "2026-11-30T13:18:26Z"
  },
  {
   "name": "Gladdus",
   "role": "Librarian",
   "state": "idle",
-  "last_active_bucket": "6h ago",
-  "updated_at": "2026-11-30T01:16:12Z"
+  "last_active_bucket": "18h ago",
+  "updated_at": "2026-11-30T13:18:26Z"
  },
  {
   "name": "Coach",
   "role": "Training coach",
-  "state": "filed",
-  "last_active_bucket": "1h ago",
-  "updated_at": "2026-11-30T01:16:12Z"
+  "state": "idle",
+  "last_active_bucket": "14h ago",
+  "updated_at": "2026-11-30T13:18:26Z"
  },
  {
   "name": "Clima",
   "role": "Weather watcher",
-  "state": "idle",
-  "last_active_bucket": "6h ago",
-  "updated_at": "2026-11-30T01:16:12Z"
+  "state": "filed",
+  "last_active_bucket": "2h ago",
+  "updated_at": "2026-11-30T13:18:26Z"
  },
  {
   "name": "ResI",
   "role": "Industry news",
   "state": "idle",
-  "last_active_bucket": "6h ago",
-  "updated_at": "2026-11-30T01:16:12Z"
+  "last_active_bucket": "18h ago",
+  "updated_at": "2026-11-30T13:18:26Z"
  },
  {
   "name": "Dos",
   "role": "Trends scout",
-  "state": "idle",
-  "last_active_bucket": "6h ago",
-  "updated_at": "2026-11-30T01:16:12Z"
+  "state": "working",
+  "last_active_bucket": "just now",
+  "updated_at": "2026-11-30T13:18:26Z"
  },
  {
   "name": "Mark",
   "role": "Marketing scout",
   "state": "idle",
-  "last_active_bucket": "6h ago",
-  "updated_at": "2026-11-30T01:16:12Z"
+  "last_active_bucket": "18h ago",
+  "updated_at": "2026-11-30T13:18:26Z"
  },
  {
   "name": "Luke",
   "role": "Study partner",
   "state": "idle",
-  "last_active_bucket": "6h ago",
-  "updated_at": "2026-11-30T01:16:12Z"
+  "last_active_bucket": "18h ago",
+  "updated_at": "2026-11-30T13:18:26Z"
  },
  {
   "name": "Peter",
   "role": "Web builder",
   "state": "idle",
-  "last_active_bucket": "6h ago",
-  "updated_at": "2026-11-30T01:16:12Z"
+  "last_active_bucket": "18h ago",
+  "updated_at": "2026-11-30T13:18:26Z"
  },
  {
   "name": "Picasso",
   "role": "Artist",
   "state": "idle",
-  "last_active_bucket": "6h ago",
-  "updated_at": "2026-11-30T01:16:12Z"
+  "last_active_bucket": "18h ago",
+  "updated_at": "2026-11-30T13:18:26Z"
  }
 ]
